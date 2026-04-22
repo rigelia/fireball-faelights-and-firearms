@@ -1,0 +1,19 @@
+PRELIMINARY REQUIREMENTS
+
+Tools : Godot, Aseprite 
+Language : GDScript
+Genre : Platformer, Metroidvania
+Gameplay : Reach the end point of a level with more than 0 HP, (Optional) Defeat enemies along the way (Should be incentivized with loot/currency), Avoid obstacles along the way (Traps, holes, puzzles). Resources available to the player are : Health, Ammo, Shield (Extra health sourced from the overworld, can be elemental)
+
+Story Outline : The player is a Wizard that lost their memories after being locked up in a crypt suddenly finds themselves in a semi-futuristic urban city. They forgot how to cast their spells so they picked up an elemental gun left by whoever was in that crypt with them. Now, the Wizard is out in a hostile world only with their trusty gun (and whatever they find along the way).
+
+Features : 
+
+Elemental Mastery - This game has to implement an element system of some sorts (Example : Water deals more damage to fire types, an elemental shield where the element that is "Strong" towards it deals double damage).
+
+Particle Effect - This game has to implement Particle Effects.
+
+Boss Fight - This game has to have a boss fight.
+
+Dialogues - This game should have dialogues between the player and NPCs.
+

@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://be8qbmt0fe144"]
+
+[ext_resource type="Script" uid="uid://bxugqnugtnuf1" path="res://entities/player.gd" id="1_b0kkn"]
+[ext_resource type="Texture2D" uid="uid://cfiadq5qxmue3" path="res://assets/player/PlayerWizard.png" id="2_e4p34"]
+
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=1333406538]
+script = ExtResource("1_b0kkn")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=170118483]
+position = Vector2(74, -152)
+texture = ExtResource("2_e4p34")
