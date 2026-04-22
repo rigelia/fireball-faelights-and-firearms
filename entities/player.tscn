@@ -2,10 +2,36 @@
 
 [ext_resource type="Script" uid="uid://bxugqnugtnuf1" path="res://entities/player.gd" id="1_b0kkn"]
 [ext_resource type="Texture2D" uid="uid://cfiadq5qxmue3" path="res://assets/player/PlayerWizard.png" id="2_e4p34"]
+[ext_resource type="Texture2D" uid="uid://lqqhdi6ydogo" path="res://assets/player/Pistol.png" id="3_rfe5m"]
+[ext_resource type="Texture2D" uid="uid://dptq815gk18yi" path="res://assets/player/PlayerWizardHand.png" id="4_qly61"]
+[ext_resource type="Script" uid="uid://crj0xqsdcb45f" path="res://scripts/camera.gd" id="5_qly61"]
 
-[node name="CharacterBody2D" type="CharacterBody2D" unique_id=1333406538]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rfe5m"]
+size = Vector2(111, 268)
+
+[node name="Player" type="CharacterBody2D" unique_id=1333406538]
 script = ExtResource("1_b0kkn")
+camera_zoom = 0.5
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=170118483]
+[node name="Body" type="Sprite2D" parent="." unique_id=170118483]
 position = Vector2(74, -152)
 texture = ExtResource("2_e4p34")
+
+[node name="Arm" type="Sprite2D" parent="Body" unique_id=643228978]
+position = Vector2(6, 2)
+texture = ExtResource("4_qly61")
+
+[node name="Pistol" type="Sprite2D" parent="Body/Arm" unique_id=233804869]
+show_behind_parent = true
+position = Vector2(98.00001, -26)
+scale = Vector2(0.6062499, 0.57812494)
+texture = ExtResource("3_rfe5m")
+offset = Vector2(0, -10)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=717482364]
+position = Vector2(89.5, -137)
+shape = SubResource("RectangleShape2D_rfe5m")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1458412469]
+position = Vector2(91, -160)
+script = ExtResource("5_qly61")

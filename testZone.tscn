@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bskbybuu7s3ft"]
+
+[ext_resource type="PackedScene" uid="uid://be8qbmt0fe144" path="res://entities/player.tscn" id="1_qt0sf"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rsd8m"]
+size = Vector2(5206, 131)
+
+[node name="Node2D" type="Node2D" unique_id=553066550]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=835995029]
+position = Vector2(159, 397.5)
+shape = SubResource("RectangleShape2D_rsd8m")
+
+[node name="Player" parent="." unique_id=1333406538 instance=ExtResource("1_qt0sf")]
