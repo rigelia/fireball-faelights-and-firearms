@@ -80,6 +80,14 @@ shape = SubResource("RectangleShape2D_rfe5m")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1458412469]
 position = Vector2(15, -11)
+position_smoothing_enabled = true
+position_smoothing_speed = 3.5
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
+drag_left_margin = 0.15
+drag_top_margin = 0.1
+drag_right_margin = 0.15
+drag_bottom_margin = 0.1
 script = ExtResource("5_qly61")
 
 [node name="GunHUD" type="Node2D" parent="." unique_id=887123456]

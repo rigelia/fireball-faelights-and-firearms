@@ -1,12 +1,14 @@
 class_name Player
 extends Entity
 
-const SPEED := 180.0
+const SPEED := 120.0
 const JUMP_VELOCITY := -250.0
 const PISTOL_FLIP_OFFSET_Y := 1.50
 
 const CAMERA_MAX_OFFSET := 90
 const CAMERA_LOOK_STRENGTH := 0.30
+const CAMERA_SMOOTH_SPEED := 8.0
+const CAMERA_MOUSE_DEADZONE := 40.0
 
 var LASER_TRAIL_COLORS: Dictionary = {
 	ElementSystem.Element.NONE:      Color(0.9, 0.9, 0.9),
@@ -151,7 +153,12 @@ func _aim_at_mouse() -> void:
 
 func _update_camera() -> void:
 	var mouse_offset := get_global_mouse_position() - global_position
-	_camera.offset = (mouse_offset * CAMERA_LOOK_STRENGTH).limit_length(CAMERA_MAX_OFFSET)
+	var dist := mouse_offset.length()
+	var target := Vector2.ZERO
+	if dist > CAMERA_MOUSE_DEADZONE:
+		var effective := (dist - CAMERA_MOUSE_DEADZONE) / dist
+		target = (mouse_offset * effective * CAMERA_LOOK_STRENGTH).limit_length(CAMERA_MAX_OFFSET)
+	_camera.offset = _camera.offset.lerp(target, 1.0 - exp(-CAMERA_SMOOTH_SPEED * get_process_delta_time()))
 
 func _die() -> void:
 	super()

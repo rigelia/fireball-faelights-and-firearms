@@ -24,7 +24,9 @@
       "mcp__godot-ai__filesystem_reimport",
       "mcp__godot-ai__particle_apply_preset",
       "mcp__godot-ai__particle_set_process",
-      "mcp__godot-ai__logs_read"
+      "mcp__godot-ai__logs_read",
+      "mcp__godot-ai__project_settings_get",
+      "mcp__godot-ai__project_settings_set"
     ]
   }
 }
