@@ -1,32 +1,58 @@
 class_name Player
 extends Entity
 
-const SPEED := 250.0
-const JUMP_VELOCITY := -480.0
-const PISTOL_FLIP_OFFSET_Y := 15.0
+const SPEED := 180.0
+const JUMP_VELOCITY := -250.0
+const PISTOL_FLIP_OFFSET_Y := 1.50
 
-# Camera look-ahead: how far the camera can pan toward the cursor (pixels)
-const CAMERA_MAX_OFFSET := 450
-# Fraction of the mouse distance applied as camera offset (0.0–1.0)
-const CAMERA_LOOK_STRENGTH := 0.25
+const CAMERA_MAX_OFFSET := 90
+const CAMERA_LOOK_STRENGTH := 0.30
 
-# Values below 1.0 zoom out (e.g. 0.5 shows twice as much world)
+var LASER_TRAIL_COLORS: Dictionary = {
+	ElementSystem.Element.NONE:      Color(0.9, 0.9, 0.9),
+	ElementSystem.Element.FIRE:      Color(1.0, 0.35, 0.05),
+	ElementSystem.Element.WATER:     Color(0.2, 0.55, 1.0),
+	ElementSystem.Element.ICE:       Color(0.55, 0.95, 1.0),
+	ElementSystem.Element.LIGHTNING: Color(1.0, 0.97, 0.2),
+	ElementSystem.Element.EARTH:     Color(0.5, 0.75, 0.2),
+}
+const LASER_TRAIL_DURATION := 0.3
+
 @export var camera_zoom: float = 1.0
+@export var clip_size: int = 10
+@export var reload_time: float = 1.5
+@export var base_damage: float = 10.0
 
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
+
+var _ammo: int
+var _is_reloading: bool = false
+var _reload_timer: float = 0.0
+var _current_element: ElementSystem.Element = ElementSystem.Element.NONE
+var _next_element: ElementSystem.Element = ElementSystem.Element.NONE
 
 @onready var _body: Sprite2D = $Body
 @onready var _arm: Sprite2D = $Body/Arm
 @onready var _pistol: Sprite2D = $Body/Arm/Pistol
 @onready var _camera: Camera2D = $Camera2D
+@onready var _gun_hud: Node2D = $GunHUD
+@onready var _muzzle_flash: GPUParticles2D = $Body/Arm/Pistol/MuzzleFlash
+@onready var _bullet_trail: GPUParticles2D = $Body/Arm/Pistol/BulletTrail
 
 func _ready() -> void:
 	super()
 	_camera.zoom = Vector2.ONE * camera_zoom
+	_ammo = clip_size
+	_update_hud()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_aim_at_mouse()
 	_update_camera()
+	if _is_reloading:
+		_reload_timer += delta
+		_update_hud()
+		if _reload_timer >= reload_time:
+			_finish_reload()
 
 func _physics_process(delta: float) -> void:
 	super(delta)
@@ -37,6 +63,82 @@ func _physics_process(delta: float) -> void:
 	velocity.x = Input.get_axis("move_left", "move_right") * SPEED
 	move_and_slide()
 
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("shoot"):
+		_try_shoot()
+	elif event.is_action_pressed("reload") and not _is_reloading:
+		_start_reload()
+	_handle_element_select(event)
+
+func _try_shoot() -> void:
+	if _is_reloading or _ammo <= 0:
+		return
+	_ammo -= 1
+	_fire_hitscan()
+	_emit_muzzle_particles()
+	_update_hud()
+	if _ammo <= 0:
+		_start_reload()
+
+func _emit_muzzle_particles() -> void:
+	_muzzle_flash.restart()
+	_bullet_trail.restart()
+
+func _fire_hitscan() -> void:
+	var space := get_world_2d().direct_space_state
+	var facing_left := get_global_mouse_position().x < global_position.x
+	var from := _arm.global_position + Vector2.from_angle(_arm.global_rotation) * 14.0 + Vector2(0.0, -3.0)
+	var direction := (get_global_mouse_position() - from).normalized()
+	var to := from + direction * 2000.0
+	var query := PhysicsRayQueryParameters2D.create(from, to)
+	query.exclude = [self.get_rid()]
+	var hit := space.intersect_ray(query)
+	var end_point: Vector2 = hit.position if hit else to
+	if hit and hit.collider.has_method("take_damage"):
+		hit.collider.take_damage(base_damage, _current_element)
+	_spawn_laser_trail(from, end_point)
+
+func _spawn_laser_trail(from: Vector2, to: Vector2) -> void:
+	var line := Line2D.new()
+	line.add_point(from)
+	line.add_point(to)
+	line.width = 1.5
+	line.default_color = LASER_TRAIL_COLORS.get(_current_element, Color.WHITE)
+	get_tree().current_scene.add_child(line)
+	var tween := line.create_tween()
+	tween.tween_property(line, "modulate:a", 0.0, LASER_TRAIL_DURATION)
+	tween.tween_callback(line.queue_free)
+
+func _start_reload() -> void:
+	_is_reloading = true
+	_reload_timer = 0.0
+	_update_hud()
+
+func _finish_reload() -> void:
+	_is_reloading = false
+	_reload_timer = 0.0
+	_ammo = clip_size
+	_current_element = _next_element
+	_update_hud()
+
+func _handle_element_select(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var prev := _next_element
+	match event.keycode:
+		KEY_1: _next_element = ElementSystem.Element.NONE
+		KEY_2: _next_element = ElementSystem.Element.FIRE
+		KEY_3: _next_element = ElementSystem.Element.WATER
+		KEY_4: _next_element = ElementSystem.Element.ICE
+		KEY_5: _next_element = ElementSystem.Element.LIGHTNING
+		KEY_6: _next_element = ElementSystem.Element.EARTH
+	if _next_element != prev:
+		_update_hud()
+
+func _update_hud() -> void:
+	var progress := _reload_timer / reload_time if reload_time > 0.0 else 1.0
+	_gun_hud.refresh(_ammo, clip_size, _is_reloading, progress, _current_element, _next_element)
+
 func _aim_at_mouse() -> void:
 	var mouse_pos := get_global_mouse_position()
 	_arm.global_rotation = _arm.global_position.angle_to_point(mouse_pos)
@@ -44,7 +146,8 @@ func _aim_at_mouse() -> void:
 	_arm.position.y = -PISTOL_FLIP_OFFSET_Y if facing_left else 0.0
 	_body.flip_h = facing_left
 	_pistol.flip_v = facing_left
-	_pistol.position.y = PISTOL_FLIP_OFFSET_Y if facing_left else (PISTOL_FLIP_OFFSET_Y - 35)
+	_muzzle_flash.position.y = -8 if facing_left else -12
+	_bullet_trail.position.y = -8 if facing_left else -12
 
 func _update_camera() -> void:
 	var mouse_offset := get_global_mouse_position() - global_position

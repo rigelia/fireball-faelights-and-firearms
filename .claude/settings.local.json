@@ -16,7 +16,15 @@
       "mcp__godot-ai__node_set_property",
       "mcp__godot-ai__project_stop",
       "mcp__godot-ai__node_create",
-      "mcp__godot-ai__node_rename"
+      "mcp__godot-ai__node_rename",
+      "mcp__godot-ai__editor_state",
+      "mcp__godot-ai__editor_screenshot",
+      "mcp__godot-ai__node_get_properties",
+      "mcp__godot-ai__filesystem_read_text",
+      "mcp__godot-ai__filesystem_reimport",
+      "mcp__godot-ai__particle_apply_preset",
+      "mcp__godot-ai__particle_set_process",
+      "mcp__godot-ai__logs_read"
     ]
   }
 }
