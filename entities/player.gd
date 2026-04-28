@@ -4,6 +4,8 @@ extends Entity
 const SPEED := 120.0
 const JUMP_VELOCITY := -250.0
 const PISTOL_FLIP_OFFSET_Y := 1.50
+const WALL_LATCH_FALL_SPEED := 0.0
+const WALL_JUMP_PUSH_SPEED := 180.0
 
 const CAMERA_MAX_OFFSET := 90
 const CAMERA_LOOK_STRENGTH := 0.30
@@ -32,12 +34,16 @@ var _is_reloading: bool = false
 var _reload_timer: float = 0.0
 var _current_element: ElementSystem.Element = ElementSystem.Element.NONE
 var _next_element: ElementSystem.Element = ElementSystem.Element.NONE
+var _double_jump_available: bool = true
+var _wall_jump_locked_input_direction: float = 0.0
+var _wall_jump_push_direction: float = 0.0
 
 @onready var _body: Sprite2D = $Body
 @onready var _arm: Sprite2D = $Body/Arm
 @onready var _pistol: Sprite2D = $Body/Arm/Pistol
 @onready var _camera: Camera2D = $Camera2D
 @onready var _gun_hud: Node2D = $GunHUD
+@onready var _double_jump_cloud: GPUParticles2D = $DoubleJumpCloud
 @onready var _muzzle_flash: GPUParticles2D = $Body/Arm/Pistol/MuzzleFlash
 @onready var _bullet_trail: GPUParticles2D = $Body/Arm/Pistol/BulletTrail
 
@@ -58,12 +64,55 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	var raw_input_axis := Input.get_axis("move_left", "move_right")
+	var input_axis := _get_wall_jump_limited_input_axis(raw_input_axis)
+	var wall_latching := _is_wall_latching(input_axis)
+	var wall_normal := get_wall_normal() if wall_latching else Vector2.ZERO
+	if is_on_floor():
+		_double_jump_available = true
+		_clear_wall_jump_control_lock()
+	elif wall_latching and _is_wall_jump_control_locked():
+		_clear_wall_jump_control_lock()
 	if not is_on_floor():
 		velocity.y += _gravity * delta
-	if Input.is_action_just_pressed("jump") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
-	velocity.x = Input.get_axis("move_left", "move_right") * SPEED
+		if wall_latching:
+			velocity.y = min(velocity.y, WALL_LATCH_FALL_SPEED)
+	if Input.is_action_just_pressed("jump"):
+		if is_on_floor():
+			velocity.y = JUMP_VELOCITY
+		elif wall_latching:
+			velocity.y = JUMP_VELOCITY
+			_wall_jump_push_direction = signf(wall_normal.x)
+			_wall_jump_locked_input_direction = -signf(wall_normal.x)
+		elif _double_jump_available:
+			velocity.y = JUMP_VELOCITY
+			_double_jump_available = false
+			_emit_double_jump_cloud()
+	if _is_wall_jump_control_locked():
+		velocity.x = _wall_jump_push_direction * WALL_JUMP_PUSH_SPEED
+	else:
+		velocity.x = input_axis * SPEED
 	move_and_slide()
+
+func _is_wall_latching(input_axis: float) -> bool:
+	if is_on_floor() or not is_on_wall_only() or is_zero_approx(input_axis):
+		return false
+	var wall_normal := get_wall_normal()
+	return signf(input_axis) == -signf(wall_normal.x)
+
+func _get_wall_jump_limited_input_axis(input_axis: float) -> float:
+	if is_zero_approx(_wall_jump_locked_input_direction) or is_zero_approx(input_axis):
+		return input_axis
+	if signf(input_axis) == _wall_jump_locked_input_direction:
+		return 0.0
+	return input_axis
+
+func _is_wall_jump_control_locked() -> bool:
+	return not is_zero_approx(_wall_jump_push_direction)
+
+func _clear_wall_jump_control_lock() -> void:
+	_wall_jump_push_direction = 0.0
+	_wall_jump_locked_input_direction = 0.0
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("shoot"):
@@ -85,6 +134,9 @@ func _try_shoot() -> void:
 func _emit_muzzle_particles() -> void:
 	_muzzle_flash.restart()
 	_bullet_trail.restart()
+
+func _emit_double_jump_cloud() -> void:
+	_double_jump_cloud.restart()
 
 func _fire_hitscan() -> void:
 	var space := get_world_2d().direct_space_state
