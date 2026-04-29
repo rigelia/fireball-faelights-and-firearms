@@ -6,6 +6,7 @@ const JUMP_VELOCITY := -250.0
 const PISTOL_FLIP_OFFSET_Y := 1.50
 const WALL_LATCH_FALL_SPEED := 0.0
 const WALL_JUMP_PUSH_SPEED := 180.0
+const DROP_THROUGH_TIME := 0.2
 
 const CAMERA_MAX_OFFSET := 90
 const CAMERA_LOOK_STRENGTH := 0.30
@@ -26,6 +27,7 @@ const LASER_TRAIL_DURATION := 0.3
 @export var clip_size: int = 10
 @export var reload_time: float = 1.5
 @export var base_damage: float = 10.0
+@export_range(1, 32) var one_way_platform_layer: int = 2
 
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 
@@ -37,20 +39,26 @@ var _next_element: ElementSystem.Element = ElementSystem.Element.NONE
 var _double_jump_available: bool = true
 var _wall_jump_locked_input_direction: float = 0.0
 var _wall_jump_push_direction: float = 0.0
+var _dropping_through_platform: bool = false
+var _platform_being_dropped_through: TileMapLayer
 
 @onready var _body: Sprite2D = $Body
 @onready var _arm: Sprite2D = $Body/Arm
 @onready var _pistol: Sprite2D = $Body/Arm/Pistol
 @onready var _camera: Camera2D = $Camera2D
 @onready var _gun_hud: Node2D = $GunHUD
+@onready var _screen_hud = $ScreenHUD/PlayerHUD
 @onready var _double_jump_cloud: GPUParticles2D = $DoubleJumpCloud
 @onready var _muzzle_flash: GPUParticles2D = $Body/Arm/Pistol/MuzzleFlash
 @onready var _bullet_trail: GPUParticles2D = $Body/Arm/Pistol/BulletTrail
 
 func _ready() -> void:
 	super()
+	set_collision_mask_value(one_way_platform_layer, true)
 	_camera.zoom = Vector2.ONE * camera_zoom
 	_ammo = clip_size
+	health_changed.connect(_screen_hud.refresh_health)
+	_screen_hud.refresh_health(current_health, max_health)
 	_update_hud()
 
 func _process(delta: float) -> void:
@@ -88,6 +96,9 @@ func _physics_process(delta: float) -> void:
 			velocity.y = JUMP_VELOCITY
 			_double_jump_available = false
 			_emit_double_jump_cloud()
+	var one_way_platform := _get_one_way_platform_floor()
+	if Input.is_action_just_pressed("drop_down") and one_way_platform != null:
+		_drop_through_platform(one_way_platform)
 	if _is_wall_jump_control_locked():
 		velocity.x = _wall_jump_push_direction * WALL_JUMP_PUSH_SPEED
 	else:
@@ -113,6 +124,33 @@ func _is_wall_jump_control_locked() -> bool:
 func _clear_wall_jump_control_lock() -> void:
 	_wall_jump_push_direction = 0.0
 	_wall_jump_locked_input_direction = 0.0
+
+func _get_one_way_platform_floor() -> TileMapLayer:
+	if not is_on_floor():
+		return null
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		if collision.get_normal().dot(Vector2.UP) < 0.7:
+			continue
+		var collider := collision.get_collider()
+		if collider is TileMapLayer:
+			if collider.name == "Platform":
+				return collider
+			if collider.has_method("get_collision_layer_value") and collider.get_collision_layer_value(one_way_platform_layer):
+				return collider
+	return null
+
+func _drop_through_platform(platform: TileMapLayer) -> void:
+	if _dropping_through_platform:
+		return
+	_dropping_through_platform = true
+	_platform_being_dropped_through = platform
+	platform.collision_enabled = false
+	await get_tree().create_timer(DROP_THROUGH_TIME).timeout
+	if is_instance_valid(_platform_being_dropped_through):
+		_platform_being_dropped_through.collision_enabled = true
+	_platform_being_dropped_through = null
+	_dropping_through_platform = false
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("shoot"):
@@ -192,6 +230,7 @@ func _handle_element_select(event: InputEvent) -> void:
 func _update_hud() -> void:
 	var progress := _reload_timer / reload_time if reload_time > 0.0 else 1.0
 	_gun_hud.refresh(_ammo, clip_size, _is_reloading, progress, _current_element, _next_element)
+	_screen_hud.refresh_elements(_current_element, _next_element)
 
 func _aim_at_mouse() -> void:
 	var mouse_pos := get_global_mouse_position()

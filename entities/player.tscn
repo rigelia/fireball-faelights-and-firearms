@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dptq815gk18yi" path="res://assets/player/PlayerWizardHand.png" id="4_qly61"]
 [ext_resource type="Script" uid="uid://crj0xqsdcb45f" path="res://scripts/camera.gd" id="5_qly61"]
 [ext_resource type="Script" uid="uid://b5inbj7oglk60" path="res://scripts/gun_hud.gd" id="6_gunhud"]
+[ext_resource type="Script" path="res://scripts/player_hud.gd" id="7_playerhud"]
 
 [sub_resource type="Gradient" id="Gradient_6nm46"]
 colors = PackedColorArray(1, 0.95, 0.7, 1, 1, 0.6, 0.1, 0)
@@ -121,3 +122,14 @@ script = ExtResource("5_qly61")
 [node name="GunHUD" type="Node2D" parent="." unique_id=887123456]
 position = Vector2(0, -22)
 script = ExtResource("6_gunhud")
+
+[node name="ScreenHUD" type="CanvasLayer" parent="."]
+
+[node name="PlayerHUD" type="Control" parent="ScreenHUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_playerhud")
