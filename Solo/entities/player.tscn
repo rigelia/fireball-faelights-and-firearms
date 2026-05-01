@@ -1,0 +1,135 @@
+[gd_scene format=3 uid="uid://be8qbmt0fe144"]
+
+[ext_resource type="Script" uid="uid://bxugqnugtnuf1" path="res://entities/player.gd" id="1_b0kkn"]
+[ext_resource type="Texture2D" uid="uid://cfiadq5qxmue3" path="res://assets/player/PlayerWizard.png" id="2_e4p34"]
+[ext_resource type="Texture2D" uid="uid://lqqhdi6ydogo" path="res://assets/player/Pistol.png" id="3_rfe5m"]
+[ext_resource type="Texture2D" uid="uid://dptq815gk18yi" path="res://assets/player/PlayerWizardHand.png" id="4_qly61"]
+[ext_resource type="Script" uid="uid://crj0xqsdcb45f" path="res://scripts/camera.gd" id="5_qly61"]
+[ext_resource type="Script" uid="uid://b5inbj7oglk60" path="res://scripts/gun_hud.gd" id="6_gunhud"]
+[ext_resource type="Script" uid="uid://ct0ksrucpd061" path="res://scripts/player_hud.gd" id="7_playerhud"]
+
+[sub_resource type="Gradient" id="Gradient_double_jump_cloud"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.92, 0.92, 0.86, 0.95, 0.78, 0.78, 0.72, 0.6, 0.55, 0.55, 0.5, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_double_jump_cloud"]
+gradient = SubResource("Gradient_double_jump_cloud")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_double_jump_cloud"]
+particle_flag_disable_z = true
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 18.0
+initial_velocity_max = 44.0
+gravity = Vector3(0, 40, 0)
+scale_min = 2.0
+scale_max = 4.0
+color_ramp = SubResource("GradientTexture1D_double_jump_cloud")
+
+[sub_resource type="Gradient" id="Gradient_6nm46"]
+colors = PackedColorArray(1, 0.95, 0.7, 1, 1, 0.6, 0.1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_i623q"]
+gradient = SubResource("Gradient_6nm46")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ef06p"]
+particle_flag_disable_z = true
+spread = 4.0
+initial_velocity_min = 350.0
+initial_velocity_max = 500.0
+gravity = Vector3(0, 0, 0)
+scale_max = 1.5
+color = Color(1, 0.9, 0.2, 1)
+color_ramp = SubResource("GradientTexture1D_i623q")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_qsoyl"]
+particle_flag_disable_z = true
+spread = 30.0
+initial_velocity_min = 60.0
+initial_velocity_max = 100.0
+gravity = Vector3(0, 0, 0)
+scale_min = 1.5
+scale_max = 2.5
+color = Color(1, 0.85, 0.3, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rfe5m"]
+size = Vector2(14, 22)
+
+[node name="Player" type="CharacterBody2D" unique_id=1333406538]
+script = ExtResource("1_b0kkn")
+camera_zoom = 4.0
+
+[node name="DoubleJumpCloud" type="GPUParticles2D" parent="." unique_id=1653832440]
+position = Vector2(0, 13)
+emitting = false
+amount = 14
+lifetime = 0.28
+one_shot = true
+explosiveness = 0.95
+process_material = SubResource("ParticleProcessMaterial_double_jump_cloud")
+
+[node name="Body" type="Sprite2D" parent="." unique_id=170118483]
+position = Vector2(-2, -3)
+texture = ExtResource("2_e4p34")
+
+[node name="Arm" type="Sprite2D" parent="Body" unique_id=643228978]
+texture = ExtResource("4_qly61")
+
+[node name="Pistol" type="Sprite2D" parent="Body/Arm" unique_id=233804869]
+show_behind_parent = true
+position = Vector2(0, 10)
+scale = Vector2(1.0263672, 0.9787522)
+texture = ExtResource("3_rfe5m")
+offset = Vector2(0, -10)
+
+[node name="BulletTrail" type="GPUParticles2D" parent="Body/Arm/Pistol" unique_id=187512171]
+show_behind_parent = true
+position = Vector2(13.640343, -13.282219)
+emitting = false
+amount = 6
+lifetime = 0.08
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("ParticleProcessMaterial_ef06p")
+
+[node name="MuzzleFlash" type="GPUParticles2D" parent="Body/Arm/Pistol" unique_id=233964301]
+show_behind_parent = true
+position = Vector2(13.640343, -13.282218)
+emitting = false
+lifetime = 0.12
+one_shot = true
+speed_scale = 2.0
+explosiveness = 0.95
+process_material = SubResource("ParticleProcessMaterial_qsoyl")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=717482364]
+position = Vector2(-1, 0)
+shape = SubResource("RectangleShape2D_rfe5m")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1458412469]
+position = Vector2(15, -11)
+position_smoothing_enabled = true
+position_smoothing_speed = 3.5
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
+drag_left_margin = 0.15
+drag_top_margin = 0.1
+drag_right_margin = 0.15
+drag_bottom_margin = 0.1
+script = ExtResource("5_qly61")
+
+[node name="GunHUD" type="Node2D" parent="." unique_id=887123456]
+position = Vector2(0, -22)
+script = ExtResource("6_gunhud")
+
+[node name="ScreenHUD" type="CanvasLayer" parent="." unique_id=1619366554]
+
+[node name="PlayerHUD" type="Control" parent="ScreenHUD" unique_id=760375745]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_playerhud")

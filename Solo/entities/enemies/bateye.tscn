@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://bkc41jo0fb8cj"]
+
+[ext_resource type="Script" uid="uid://ch4nvm70mwn35" path="res://entities/enemies/bateye.gd" id="1_bateye"]
+[ext_resource type="Texture2D" uid="uid://wshaeywllnuy" path="res://assets/Another Metroidvania Asset Pack Vol. 1 ver. 1.7/Enemies/Bateye/going right animations/bateye_idle_right_anim.png" id="2_idle"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle"]
+atlas = ExtResource("2_idle")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 5.6
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_contact"]
+radius = 8.0
+
+[node name="Bateye" type="CharacterBody2D" unique_id=1962678615]
+script = ExtResource("1_bateye")
+move_speed = 58.0
+detection_range = 180.0
+contact_damage = 8.0
+max_health = 30.0
+entity_element = 2
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1831946361]
+scale = Vector2(1.6, 1.6)
+sprite_frames = SubResource("SpriteFrames_idle")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1352838080]
+shape = SubResource("CircleShape2D_body")
+
+[node name="ContactArea" type="Area2D" parent="." unique_id=2112341809]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea" unique_id=1800383208]
+shape = SubResource("CircleShape2D_contact")

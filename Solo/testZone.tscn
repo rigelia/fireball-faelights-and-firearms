@@ -1,0 +1,12 @@
+[gd_scene format=4 uid="uid://bskbybuu7s3ft"]
+
+[ext_resource type="PackedScene" uid="uid://be8qbmt0fe144" path="res://entities/player.tscn" id="1_qt0sf"]
+[ext_resource type="PackedScene" uid="uid://cjd7xqt5scav2" path="res://scenes/dungeonTiles.tscn" id="2_r1kb8"]
+
+[node name="Node2D" type="Node2D" unique_id=553066550]
+
+[node name="Player" parent="." unique_id=1333406538 instance=ExtResource("1_qt0sf")]
+camera_zoom = 3.0
+
+[node name="TileMapLayer" parent="." unique_id=1956128494 instance=ExtResource("2_r1kb8")]
+tile_map_data = PackedByteArray("AAACAPj/AAAAAAQAAAACAPn/AAAAAAUAAAACAPr/AAAAAAYAAAADAPr/AAABAAYAAAAEAPj/AAACAAQAAAAEAPn/AAACAAUAAAAEAPr/AAACAAYAAAAFAPj/AAAAAAQAAAAFAPn/AAAAAAUAAAAFAPr/AAAAAAYAAAAGAPr/AAABAAYAAAAHAPj/AAACAAQAAAAHAPn/AAACAAUAAAAHAPr/AAACAAYAAAA=")

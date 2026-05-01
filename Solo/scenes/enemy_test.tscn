@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://entities/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://entities/enemies/bateye.tscn" id="2_bateye"]
+[ext_resource type="PackedScene" path="res://entities/enemies/magician.tscn" id="3_magician"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(420, 16)
+
+[node name="EnemyTest" type="Node2D"]
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(0, 40)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(-95, 18)
+camera_zoom = 3.0
+
+[node name="Bateye" parent="." instance=ExtResource("2_bateye")]
+position = Vector2(20, -10)
+
+[node name="Magician" parent="." instance=ExtResource("3_magician")]
+position = Vector2(120, 18)

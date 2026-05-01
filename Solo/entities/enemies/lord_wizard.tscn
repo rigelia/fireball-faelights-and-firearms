@@ -1,0 +1,65 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/lord_wizard.gd" id="1_lord_wizard"]
+[ext_resource type="Texture2D" path="res://assets/Another Metroidvania Asset Pack Vol. 1 ver. 1.7/Boss/static-vertical-idle-effect sprites/lord_wizard_static.png" id="2_static"]
+[ext_resource type="Script" path="res://scripts/boss_health_bar.gd" id="3_boss_health_bar"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle"]
+atlas = ExtResource("2_static")
+region = Rect2(0, 0, 48, 48)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 18.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_contact"]
+radius = 22.0
+
+[node name="LordWizard" type="CharacterBody2D"]
+script = ExtResource("1_lord_wizard")
+move_speed = 72.0
+detection_range = 900.0
+contact_damage = 12.0
+contact_element = 0
+max_health = 320.0
+entity_element = 0
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -10)
+scale = Vector2(1.35, 1.35)
+sprite_frames = SubResource("SpriteFrames_idle")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -8)
+shape = SubResource("CircleShape2D_body")
+
+[node name="ContactArea" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea"]
+position = Vector2(0, -8)
+shape = SubResource("CircleShape2D_contact")
+
+[node name="BossHUD" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="BossHealthBar" type="Control" parent="BossHUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_boss_health_bar")
+boss_name = "Grand Wizard"

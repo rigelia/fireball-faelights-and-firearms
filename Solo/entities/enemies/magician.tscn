@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://mr348hsfuvbx"]
+
+[ext_resource type="Script" uid="uid://be25yerpyulgn" path="res://entities/enemies/magician.gd" id="1_magician"]
+[ext_resource type="Texture2D" uid="uid://c4jmxfml0bn3y" path="res://assets/Another Metroidvania Asset Pack Vol. 1 ver. 1.7/Enemies/Magician/going right animations/magician_idle_right_anim.png" id="2_idle"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle"]
+atlas = ExtResource("2_idle")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(9.6, 17.6)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_contact"]
+radius = 8.0
+
+[node name="Magician" type="CharacterBody2D" unique_id=257481646]
+script = ExtResource("1_magician")
+projectile_element = 0
+move_speed = 34.0
+detection_range = 190.0
+contact_damage = 6.0
+contact_element = 0
+max_health = 45.0
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=293751246]
+position = Vector2(0, -4)
+scale = Vector2(1.6, 1.6)
+sprite_frames = SubResource("SpriteFrames_idle")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1566235364]
+position = Vector2(0, -1)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="ContactArea" type="Area2D" parent="." unique_id=1077135455]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea" unique_id=1118436333]
+shape = SubResource("CircleShape2D_contact")
