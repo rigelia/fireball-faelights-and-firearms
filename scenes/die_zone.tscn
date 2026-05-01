@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://tyy3vv5m4w55"]
+
+[ext_resource type="Script" uid="uid://coseghdagwr7n" path="res://scenes/die_zone.gd" id="1_abx3y"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ltz"]
+size = Vector2(1078, 96)
+
+[node name="DieZone" type="Area2D" unique_id=507938365]
+script = ExtResource("1_abx3y")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1117917700]
+position = Vector2(507, 0)
+shape = SubResource("RectangleShape2D_ltz")

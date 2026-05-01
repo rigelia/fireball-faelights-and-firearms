@@ -12,4 +12,4 @@ tile_map_data = PackedByteArray("AADz/wAAAAAFAAQAAADz/wEAAAAFAAUAAAD0/wAAAAAFAAQ
 position = Vector2(11, -57)
 camera_zoom = 1.0
 max_health = 100.0
-entity_element = 0
+entity_element = 3

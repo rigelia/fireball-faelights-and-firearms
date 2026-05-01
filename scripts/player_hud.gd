@@ -12,10 +12,10 @@ const MAX_UI_SCALE := 2.25
 
 const ELEMENTS := [
 	{
-		"element": ElementSystem.Element.NONE,
+		"element": ElementSystem.Element.EARTH,
 		"key": "1",
-		"initial": "N",
-		"color": Color(0.65, 0.65, 0.65),
+		"initial": "E",
+		"color": Color(0.45, 0.65, 0.15),
 	},
 	{
 		"element": ElementSystem.Element.FIRE,
@@ -30,29 +30,17 @@ const ELEMENTS := [
 		"color": Color(0.15, 0.5, 1.0),
 	},
 	{
-		"element": ElementSystem.Element.ICE,
-		"key": "4",
-		"initial": "I",
-		"color": Color(0.5, 0.9, 1.0),
-	},
-	{
 		"element": ElementSystem.Element.LIGHTNING,
-		"key": "5",
+		"key": "4",
 		"initial": "L",
 		"color": Color(1.0, 0.95, 0.1),
-	},
-	{
-		"element": ElementSystem.Element.EARTH,
-		"key": "6",
-		"initial": "E",
-		"color": Color(0.45, 0.65, 0.15),
 	},
 ]
 
 var _health: float = 100.0
 var _max_health: float = 100.0
-var _current_element: ElementSystem.Element = ElementSystem.Element.NONE
-var _next_element: ElementSystem.Element = ElementSystem.Element.NONE
+var _current_element: ElementSystem.Element = ElementSystem.Element.EARTH
+var _next_element: ElementSystem.Element = ElementSystem.Element.EARTH
 
 func _ready() -> void:
 	resized.connect(queue_redraw)

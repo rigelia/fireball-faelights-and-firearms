@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://cbv3uibatpdmu"]
+
+[ext_resource type="Script" uid="uid://c8nv3ykwgu8rl" path="res://scripts/level_transition_zone.gd" id="1_ltz"]
+[ext_resource type="Texture2D" uid="uid://b07164fg4wmt8" path="res://assets/Another Metroidvania Asset Pack Vol. 1 ver. 1.7/Doors/cross_level_door_closed.png" id="2_door"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ltz"]
+size = Vector2(64, 96)
+
+[node name="LevelTransitionZone" type="Area2D" unique_id=507938365]
+script = ExtResource("1_ltz")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1117917700]
+shape = SubResource("RectangleShape2D_ltz")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=710812301]
+position = Vector2(0, -48)
+texture = ExtResource("2_door")

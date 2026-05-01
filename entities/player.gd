@@ -1,6 +1,8 @@
 class_name Player
 extends Entity
 
+const GAME_OVER_SCREEN := preload("res://scenes/ui/game_over_screen.tscn")
+
 const SPEED := 120.0
 const JUMP_VELOCITY := -250.0
 const PISTOL_FLIP_OFFSET_Y := 1.50
@@ -14,10 +16,8 @@ const CAMERA_SMOOTH_SPEED := 8.0
 const CAMERA_MOUSE_DEADZONE := 40.0
 
 var LASER_TRAIL_COLORS: Dictionary = {
-	ElementSystem.Element.NONE:      Color(0.9, 0.9, 0.9),
 	ElementSystem.Element.FIRE:      Color(1.0, 0.35, 0.05),
 	ElementSystem.Element.WATER:     Color(0.2, 0.55, 1.0),
-	ElementSystem.Element.ICE:       Color(0.55, 0.95, 1.0),
 	ElementSystem.Element.LIGHTNING: Color(1.0, 0.97, 0.2),
 	ElementSystem.Element.EARTH:     Color(0.5, 0.75, 0.2),
 }
@@ -34,8 +34,8 @@ var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 var _ammo: int
 var _is_reloading: bool = false
 var _reload_timer: float = 0.0
-var _current_element: ElementSystem.Element = ElementSystem.Element.NONE
-var _next_element: ElementSystem.Element = ElementSystem.Element.NONE
+var _current_element: ElementSystem.Element = ElementSystem.Element.EARTH
+var _next_element: ElementSystem.Element = ElementSystem.Element.EARTH
 var _double_jump_available: bool = true
 var _wall_jump_locked_input_direction: float = 0.0
 var _wall_jump_push_direction: float = 0.0
@@ -54,6 +54,7 @@ var _platform_being_dropped_through: TileMapLayer
 
 func _ready() -> void:
 	super()
+	add_to_group("player")
 	set_collision_mask_value(one_way_platform_layer, true)
 	_camera.zoom = Vector2.ONE * camera_zoom
 	_ammo = clip_size
@@ -62,6 +63,8 @@ func _ready() -> void:
 	_update_hud()
 
 func _process(delta: float) -> void:
+	if is_dead:
+		return
 	_aim_at_mouse()
 	_update_camera()
 	if _is_reloading:
@@ -72,6 +75,9 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	if is_dead:
+		velocity = Vector2.ZERO
+		return
 	var raw_input_axis := Input.get_axis("move_left", "move_right")
 	var input_axis := _get_wall_jump_limited_input_axis(raw_input_axis)
 	var wall_latching := _is_wall_latching(input_axis)
@@ -153,6 +159,8 @@ func _drop_through_platform(platform: TileMapLayer) -> void:
 	_dropping_through_platform = false
 
 func _input(event: InputEvent) -> void:
+	if is_dead:
+		return
 	if event.is_action_pressed("shoot"):
 		_try_shoot()
 	elif event.is_action_pressed("reload") and not _is_reloading:
@@ -184,6 +192,7 @@ func _fire_hitscan() -> void:
 	var to := from + direction * 2000.0
 	var query := PhysicsRayQueryParameters2D.create(from, to)
 	query.exclude = [self.get_rid()]
+	query.collision_mask = collision_mask & ~(1 << (one_way_platform_layer - 1))
 	var hit := space.intersect_ray(query)
 	var end_point: Vector2 = hit.position if hit else to
 	if hit and hit.collider.has_method("take_damage"):
@@ -218,12 +227,10 @@ func _handle_element_select(event: InputEvent) -> void:
 		return
 	var prev := _next_element
 	match event.keycode:
-		KEY_1: _next_element = ElementSystem.Element.NONE
+		KEY_1: _next_element = ElementSystem.Element.EARTH
 		KEY_2: _next_element = ElementSystem.Element.FIRE
 		KEY_3: _next_element = ElementSystem.Element.WATER
-		KEY_4: _next_element = ElementSystem.Element.ICE
-		KEY_5: _next_element = ElementSystem.Element.LIGHTNING
-		KEY_6: _next_element = ElementSystem.Element.EARTH
+		KEY_4: _next_element = ElementSystem.Element.LIGHTNING
 	if _next_element != prev:
 		_update_hud()
 
@@ -253,3 +260,13 @@ func _update_camera() -> void:
 
 func _die() -> void:
 	super()
+	velocity = Vector2.ZERO
+	set_process_input(false)
+	_show_game_over_screen()
+
+func _show_game_over_screen() -> void:
+	if get_tree().current_scene.has_node("GameOverScreen"):
+		return
+	var screen := GAME_OVER_SCREEN.instantiate()
+	get_tree().current_scene.add_child(screen)
+	get_tree().paused = true

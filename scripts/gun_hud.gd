@@ -8,10 +8,8 @@ const ELEM_DOT_RADIUS := 3.0
 const ELEM_DOT_GAP := 6.0
 
 var ELEMENT_COLORS: Dictionary = {
-	ElementSystem.Element.NONE:      Color(0.65, 0.65, 0.65),
 	ElementSystem.Element.FIRE:      Color(1.0, 0.3, 0.05),
 	ElementSystem.Element.WATER:     Color(0.15, 0.5, 1.0),
-	ElementSystem.Element.ICE:       Color(0.5, 0.9, 1.0),
 	ElementSystem.Element.LIGHTNING: Color(1.0, 0.95, 0.1),
 	ElementSystem.Element.EARTH:     Color(0.45, 0.65, 0.15),
 }
@@ -20,8 +18,8 @@ var _ammo: int = 10
 var _max_ammo: int = 10
 var _is_reloading: bool = false
 var _reload_progress: float = 0.0
-var _current_element: ElementSystem.Element = ElementSystem.Element.NONE
-var _next_element: ElementSystem.Element = ElementSystem.Element.NONE
+var _current_element: ElementSystem.Element = ElementSystem.Element.EARTH
+var _next_element: ElementSystem.Element = ElementSystem.Element.EARTH
 
 func refresh(ammo: int, max_ammo: int, reloading: bool, reload_progress: float, current_elem: ElementSystem.Element, next_elem: ElementSystem.Element) -> void:
 	_ammo = ammo

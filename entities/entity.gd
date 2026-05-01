@@ -1,18 +1,21 @@
 class_name Entity
 extends CharacterBody2D
 
+const ELEMENT_POPUP_SCENE := preload("res://entities/element_popup.gd")
+
 # ── Exported stats ────────────────────────────────────────────────────────────
 @export var max_health: float = 100.0
-@export var entity_element: ElementSystem.Element = ElementSystem.Element.NONE
+@export var entity_element: ElementSystem.Element = ElementSystem.Element.EARTH
 
 # ── Runtime state ─────────────────────────────────────────────────────────────
 var current_health: float
 var current_shield: float = 0.0
 var max_shield: float = 0.0
-var shield_element: ElementSystem.Element = ElementSystem.Element.NONE
+var shield_element: ElementSystem.Element = ElementSystem.Element.EARTH
 
 var active_effects: Array[StatusEffect] = []
 var is_dead: bool = false
+var _element_popup_offset: Vector2 = Vector2(0.0, -28.0)
 
 # ── Signals ───────────────────────────────────────────────────────────────────
 signal health_changed(new_val: float, maximum: float)
@@ -29,12 +32,14 @@ func _physics_process(delta: float) -> void:
 	_process_effects(delta)
 
 # ── Damage & Healing ──────────────────────────────────────────────────────────
-func take_damage(amount: float, element: ElementSystem.Element = ElementSystem.Element.NONE) -> void:
+func take_damage(amount: float, element: ElementSystem.Element = ElementSystem.Element.EARTH) -> void:
 	if is_dead:
 		return
 	var remaining := amount
+	var showed_element_popup := false
 	if current_shield > 0.0:
 		var shield_mult := ElementSystem.get_multiplier(element, shield_element)
+		var shield_popup_text := _get_element_popup_text(shield_mult)
 		var shield_damage := remaining * shield_mult
 		if shield_damage >= current_shield:
 			# Damage bleeds through the shield into HP
@@ -44,9 +49,15 @@ func take_damage(amount: float, element: ElementSystem.Element = ElementSystem.E
 			current_shield -= shield_damage
 			remaining = 0.0
 		shield_changed.emit(current_shield, max_shield)
+		if shield_popup_text != "":
+			_show_element_popup(shield_popup_text)
+			showed_element_popup = true
 
 	if remaining > 0.0:
 		var body_mult := ElementSystem.get_multiplier(element, entity_element)
+		var body_popup_text := _get_element_popup_text(body_mult)
+		if body_popup_text != "" and not showed_element_popup:
+			_show_element_popup(body_popup_text)
 		current_health -= remaining * body_mult
 		current_health = max(current_health, 0.0)
 		health_changed.emit(current_health, max_health)
@@ -90,3 +101,17 @@ func _process_effects(delta: float) -> void:
 func _die() -> void:
 	is_dead = true
 	died.emit()
+
+func _get_element_popup_text(multiplier: float) -> String:
+	if multiplier > 1.0:
+		return "!"
+	if multiplier < 1.0:
+		return "X"
+	return ""
+
+func _show_element_popup(text: String) -> void:
+	var popup := ELEMENT_POPUP_SCENE.new() as ElementPopup
+	popup.z_index = 100
+	get_tree().current_scene.add_child(popup)
+	popup.global_position = global_position + _element_popup_offset
+	popup.setup(text, Color(1.0, 0.95, 0.1) if text == "!" else Color(0.75, 0.8, 0.9))
