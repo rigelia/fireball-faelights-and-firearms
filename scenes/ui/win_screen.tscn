@@ -1,33 +1,33 @@
-[gd_scene format=3 uid="uid://b72k4qev51pbs"]
+[gd_scene load_steps=5 format=3 uid="uid://b72k4qev51pbs"]
 
-[ext_resource type="Script" uid="uid://b6uqkvmftxqr0" path="res://scripts/ui/game_over_screen.gd" id="1_game_over"]
+[ext_resource type="Script" path="res://scripts/ui/win_screen.gd" id="1_win"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay"]
-bg_color = Color(0, 0, 0, 0.72)
+bg_color = Color(0.02, 0.18, 0.07, 0.76)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 24.0
 content_margin_top = 22.0
 content_margin_right = 24.0
 content_margin_bottom = 22.0
-bg_color = Color(0.05, 0.055, 0.065, 0.95)
+bg_color = Color(0.04, 0.22, 0.09, 0.96)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9, 0.82, 0.35, 0.85)
+border_color = Color(0.35, 0.95, 0.45, 0.9)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
-bg_color = Color(0.16, 0.17, 0.19, 1)
+bg_color = Color(0.09, 0.32, 0.15, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.55, 0.58, 0.62, 1)
+border_color = Color(0.45, 0.9, 0.48, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -35,7 +35,7 @@ corner_radius_bottom_left = 4
 
 [node name="WinScreen" type="CanvasLayer" unique_id=830928095]
 process_mode = 3
-script = ExtResource("1_game_over")
+script = ExtResource("1_win")
 
 [node name="Root" type="Control" parent="." unique_id=553958498]
 layout_mode = 3
@@ -76,16 +76,9 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="Root/Panel/VBox" unique_id=93965011]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.8, 1, 0.78, 1)
 text = "YOU WIN!"
 horizontal_alignment = 1
-
-[node name="RetryButton" type="Button" parent="Root/Panel/VBox" unique_id=659870818]
-custom_minimum_size = Vector2(176, 32)
-layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_button")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_button")
-theme_override_styles/hover = SubResource("StyleBoxFlat_button")
-text = "Retry"
 
 [node name="MainMenuButton" type="Button" parent="Root/Panel/VBox" unique_id=2085737319]
 custom_minimum_size = Vector2(176, 32)

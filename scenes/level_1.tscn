@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/tutorial_text.tscn" id="10_2y5yt"]
 [ext_resource type="PackedScene" uid="uid://cbv3uibatpdmu" path="res://scenes/level_transition_zone.tscn" id="11_ltz"]
 [ext_resource type="PackedScene" uid="uid://tyy3vv5m4w55" path="res://scenes/die_zone.tscn" id="13_7gny6"]
+[ext_resource type="PackedScene" path="res://entities/enemies/zombie.tscn" id="14_2aecg"]
 
 [sub_resource type="TileMapPattern" id="TileMapPattern_8gr4f"]
 tile_data = PackedInt32Array(0, 0, 0, 65536, 0, 5, 131072, 0, 5, 196608, 0, 5, 262144, 0, 5, 327680, 0, 5, 393216, 0, 5, 458752, 0, 6, 1, 65536, 0, 65537, 524288, 0, 131073, 524288, 0, 196609, 524288, 0, 262145, 524288, 0, 327681, 524288, 0, 393217, 524288, 0, 458753, 65536, 6, 2, 131072, 0, 65538, 131072, 5, 131074, 131072, 5, 196610, 131072, 5, 262146, 131072, 5, 327682, 131072, 5, 393218, 131072, 5, 458754, 131072, 6)
@@ -793,3 +794,6 @@ position = Vector2(3101, -1150)
 
 [node name="DieZone" parent="." unique_id=507938365 instance=ExtResource("13_7gny6")]
 position = Vector2(1097, -305)
+
+[node name="Zombie" parent="." unique_id=966121969 instance=ExtResource("14_2aecg")]
+position = Vector2(1863, -737)

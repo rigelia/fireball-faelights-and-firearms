@@ -21,6 +21,8 @@ tile_map_data = PackedByteArray("AADm//r/AgAIAAgAAADn//r/AgAIAAgAAADo//r/AgAIAAg
 
 [node name="LordWizard" parent="Enemies" unique_id=1056973445 instance=ExtResource("2_pbc48")]
 position = Vector2(1397, -22)
+activation_range = 2200.0
+max_health = 1200.0
 
 [node name="Player" parent="." unique_id=1333406538 instance=ExtResource("3_eqxsl")]
 position = Vector2(16, -75)

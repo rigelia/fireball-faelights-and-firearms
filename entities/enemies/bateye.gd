@@ -23,7 +23,7 @@ func _ready() -> void:
 		{"name": &"idle", "texture": IDLE, "frames": 6, "fps": 8.0, "loop": true},
 		{"name": &"run", "texture": RUN, "frames": 5, "fps": 10.0, "loop": true},
 		{"name": &"attack", "texture": ATTACK, "frames": 4, "fps": 10.0, "loop": true},
-		{"name": &"hit", "texture": HIT, "frames": 2, "fps": 12.0, "loop": false},
+		{"name": &"hit", "texture": HIT, "frames": 5, "fps": 12.0, "loop": false},
 		{"name": &"death", "texture": DEATH, "frames": 6, "fps": 10.0, "loop": false},
 	])
 	_play_sprite(&"idle")

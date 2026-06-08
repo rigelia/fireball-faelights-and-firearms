@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://ccumc6ufcr583"]
+
+[ext_resource type="Script" uid="uid://ba3nirf1wu70a" path="res://entities/enemies/zombie.gd" id="1_zombie"]
+[ext_resource type="Texture2D" uid="uid://cwh6jyurbdopt" path="res://assets/Another Metroidvania Asset Pack Vol. 1 ver. 1.7/Enemies/Zombie/going right animations/zombie_idle_right_anim.png" id="2_idle"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle"]
+atlas = ExtResource("2_idle")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(12, 18)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_contact"]
+radius = 11.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_bg"]
+bg_color = Color(0.08, 0.02, 0.02, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.02, 0.01, 0.01, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+bg_color = Color(0.48, 0.85, 0.2, 1)
+
+[node name="Zombie" type="CharacterBody2D" unique_id=1505636222]
+floor_snap_length = 4.0
+script = ExtResource("1_zombie")
+move_speed = 22.0
+detection_range = 520.0
+contact_damage = 14.0
+contact_damage_cooldown = 1.1
+contact_element = 3
+max_health = 180.0
+entity_element = 3
+projectile_attack_range = 340.0
+projectile_attack_cooldown = 5.0
+projectile_damage = 10.0
+projectile_element = 3
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=501245975]
+position = Vector2(0, -5)
+scale = Vector2(1.8, 1.8)
+sprite_frames = SubResource("SpriteFrames_idle")
+animation = &"idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2141654083]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="ContactArea" type="Area2D" parent="." unique_id=229228562]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea" unique_id=214920131]
+position = Vector2(0, -5)
+shape = SubResource("CircleShape2D_contact")
+
+[node name="HealthBar" type="ProgressBar" parent="." unique_id=21789182]
+offset_left = -30.0
+offset_top = -34.0
+offset_right = 30.0
+offset_bottom = -26.0
+theme_override_styles/background = SubResource("StyleBoxFlat_health_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+show_percentage = false

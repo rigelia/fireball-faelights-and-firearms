@@ -8,13 +8,22 @@ var text: String = "!"
 var text_color: Color = Color(1.0, 0.95, 0.1)
 var _age: float = 0.0
 var _start_position: Vector2
+var _configured: bool = false
+
+func _init() -> void:
+	visible = false
 
 func _ready() -> void:
-	_start_position = global_position
+	if not _configured:
+		_start_position = global_position
 
-func setup(popup_text: String, color: Color) -> void:
+func setup(popup_text: String, color: Color, spawn_position: Vector2) -> void:
 	text = popup_text
 	text_color = color
+	global_position = spawn_position
+	_start_position = spawn_position
+	_configured = true
+	visible = true
 	queue_redraw()
 
 func _process(delta: float) -> void:

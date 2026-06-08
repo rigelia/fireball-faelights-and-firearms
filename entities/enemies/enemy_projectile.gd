@@ -14,6 +14,9 @@ var _age: float = 0.0
 
 const ORB := preload("res://assets/Another Metroidvania Asset Pack Vol. 1 ver. 1.7/Enemies/Magician/effects/magician_attack_orb_anim.png")
 
+func _init() -> void:
+	visible = false
+
 func _ready() -> void:
 	set_collision_mask_value(2, false)
 	body_entered.connect(_on_body_entered)
@@ -26,6 +29,7 @@ func launch(from_position: Vector2, launch_direction: Vector2, launch_caster: No
 	caster = launch_caster
 	damage = launch_damage
 	element = launch_element
+	visible = true
 
 func _physics_process(delta: float) -> void:
 	_age += delta
@@ -41,7 +45,7 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	if body is Player:
 		body.take_damage(damage, element)
-	queue_free()
+		queue_free()
 
 func _build_sprite_frames(strip: Texture2D, frame_count: int, fps: float) -> SpriteFrames:
 	var frames := SpriteFrames.new()

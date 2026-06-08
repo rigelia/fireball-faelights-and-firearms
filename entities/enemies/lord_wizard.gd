@@ -220,10 +220,10 @@ func _finish_attack() -> void:
 func _fire_orb() -> void:
 	_face_target()
 	var projectile := PROJECTILE_SCENE.instantiate() as EnemyProjectile
-	get_tree().current_scene.add_child(projectile)
 	projectile.speed = projectile_speed
 	var offset := Vector2(cast_offset.x * facing_dir, cast_offset.y)
 	projectile.launch(global_position + offset, global_position.direction_to(target.global_position), self, projectile_damage, projectile_element)
+	get_tree().current_scene.add_child(projectile)
 
 func _update_summon(delta: float) -> void:
 	if _summon_busy:
@@ -297,6 +297,11 @@ func _die() -> void:
 	velocity = Vector2.ZERO
 	
 	super()
+
+func _on_death_animation_finished() -> void:
+	if sprite.animation == &"death":
+		_show_win_screen()
+		queue_free()
 
 func _show_win_screen() -> void:
 	if get_tree().current_scene.has_node("WinScreen"):

@@ -190,14 +190,25 @@ func _fire_hitscan() -> void:
 	var from := _arm.global_position + Vector2.from_angle(_arm.global_rotation) * 14.0 + Vector2(0.0, -3.0)
 	var direction := (get_global_mouse_position() - from).normalized()
 	var to := from + direction * 2000.0
-	var query := PhysicsRayQueryParameters2D.create(from, to)
-	query.exclude = [self.get_rid()]
-	query.collision_mask = collision_mask & ~(1 << (one_way_platform_layer - 1))
-	var hit := space.intersect_ray(query)
+	var excluded_rids: Array[RID] = [self.get_rid()]
+	var hit := _find_hitscan_damage_target(space, from, to, excluded_rids)
 	var end_point: Vector2 = hit.position if hit else to
-	if hit and hit.collider.has_method("take_damage"):
+	if hit:
 		hit.collider.take_damage(base_damage, _current_element)
 	_spawn_laser_trail(from, end_point)
+
+func _find_hitscan_damage_target(space: PhysicsDirectSpaceState2D, from: Vector2, to: Vector2, excluded_rids: Array[RID]) -> Dictionary:
+	while true:
+		var query := PhysicsRayQueryParameters2D.create(from, to)
+		query.exclude = excluded_rids
+		query.collision_mask = collision_mask
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			return {}
+		if hit.collider.has_method("take_damage"):
+			return hit
+		excluded_rids.append(hit.rid)
+	return {}
 
 func _spawn_laser_trail(from: Vector2, to: Vector2) -> void:
 	var line := Line2D.new()
